@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>士道君の減量チャレンジの記録</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{
+    --paper:#F5F6F2;
+    --moss:#5D6A43;
+    --cream:#EFF1E4;
+    --card:#FFFFFF;
+    --ink:#2A3B32;
+    --ink-soft:#5B6B60;
+    --line:#E4E8E0;
+    --matcha:#5F8168;
+    --matcha-deep:#4A6853;
+    --amber:#C88A4B;
+    --amber-soft:#F0E4D2;
+    --shadow:0 1px 2px rgba(42,59,50,.04),0 8px 24px rgba(42,59,50,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Zen Kaku Gothic New",-apple-system,sans-serif;
+    background:var(--moss);
+    color:var(--ink);
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+    padding:28px 20px 64px;
+  }
+  .wrap{max-width:1080px;margin:0 auto}
+
+  /* header */
+  header{
+    display:flex;align-items:flex-end;justify-content:space-between;
+    gap:20px;flex-wrap:wrap;
+    padding-bottom:20px;margin-bottom:28px;
+    border-bottom:1px solid rgba(255,255,255,.22);
+  }
+  .brand h1{
+    font-family:"Shippori Mincho",serif;
+    font-weight:600;font-size:30px;letter-spacing:.04em;
+    color:var(--cream);
+  }
+  .brand p{color:rgba(239,241,228,.86);font-size:14px;margin-top:6px;letter-spacing:.02em}
+  .brand .dot{color:#F2CE8A;font-weight:500}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap}
+  .toolbar button{
+    font-family:inherit;font-size:13px;font-weight:500;
+    color:var(--ink-soft);background:var(--card);
+    border:1px solid var(--line);border-radius:999px;
+    padding:8px 16px;cursor:pointer;transition:all .15s;
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .toolbar button:hover{border-color:var(--matcha);color:var(--matcha-deep);background:#fff}
+  .toolbar button:focus-visible{outline:2px solid var(--matcha);outline-offset:2px}
+
+  /* layout */
+  .grid{display:grid;grid-template-columns:340px 1fr;gap:24px;align-items:start}
+  @media(max-width:820px){.grid{grid-template-columns:1fr}}
+
+  .card{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:16px;box-shadow:var(--shadow);
+  }
+  .card .head{
+    padding:18px 22px 0;
+    display:flex;align-items:baseline;gap:10px;
+  }
+  .card .head h2{font-size:15px;font-weight:700;letter-spacing:.04em}
+  .card .head .eyebrow{font-size:11px;color:var(--matcha);letter-spacing:.14em;font-weight:500}
+  .card .body{padding:16px 22px 22px}
+
+  /* form */
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:12px;color:var(--ink-soft);margin-bottom:5px;letter-spacing:.03em}
+  .field input, .field textarea{
+    width:100%;font-family:inherit;font-size:14px;color:var(--ink);
+    background:var(--paper);border:1px solid var(--line);border-radius:10px;
+    padding:9px 12px;transition:border-color .15s,background .15s;
+  }
+  .field input:focus, .field textarea:focus{
+    outline:none;border-color:var(--matcha);background:#fff;
+  }
+  .field textarea{resize:vertical;min-height:38px;line-height:1.6}
+  .weight-field{display:flex;align-items:center;gap:8px}
+  .weight-field input{
+    font-size:24px;font-family:"Shippori Mincho",serif;font-weight:600;
+    text-align:right;letter-spacing:.02em;
+  }
+  .weight-field .unit{font-size:15px;color:var(--ink-soft);font-weight:500}
+  .meals-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:820px){.meals-grid{grid-template-columns:1fr 1fr}}
+
+  .submit{
+    width:100%;margin-top:6px;font-family:inherit;font-size:15px;font-weight:700;
+    letter-spacing:.06em;color:#fff;background:var(--matcha);
+    border:none;border-radius:12px;padding:13px;cursor:pointer;
+    transition:background .15s;
+  }
+  .submit:hover{background:var(--matcha-deep)}
+  .submit:focus-visible{outline:2px solid var(--matcha-deep);outline-offset:2px}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);
+    border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:20px}
+  .stat{background:var(--card);padding:16px 18px;text-align:center}
+  .stat .k{font-size:11px;color:var(--ink-soft);letter-spacing:.08em;margin-bottom:4px}
+  .stat .v{font-family:"Shippori Mincho",serif;font-size:26px;font-weight:600;color:var(--ink)}
+  .stat .v small{font-size:13px;color:var(--ink-soft);font-weight:400;margin-left:2px}
+  .stat.change .v.down{color:var(--matcha)}
+  .stat.change .v.up{color:var(--amber)}
+
+  /* chart */
+  .chart-wrap{position:relative;height:230px;margin-top:8px}
+  .empty-chart{
+    display:flex;align-items:center;justify-content:center;height:230px;
+    color:var(--ink-soft);font-size:14px;text-align:center;padding:20px;
+  }
+
+  /* records list */
+  .records{margin-top:2px}
+  .rec{
+    display:flex;align-items:flex-start;gap:14px;
+    padding:14px 0;border-bottom:1px solid var(--line);
+  }
+  .rec:last-child{border-bottom:none}
+  .rec .date{
+    flex:0 0 66px;text-align:center;padding-top:2px;
+  }
+  .rec .date .d{font-family:"Shippori Mincho",serif;font-size:20px;font-weight:600;line-height:1}
+  .rec .date .m{font-size:11px;color:var(--ink-soft);margin-top:3px}
+  .rec .wt{
+    flex:0 0 78px;padding-top:1px;
+  }
+  .rec .wt b{font-family:"Shippori Mincho",serif;font-size:19px;font-weight:600}
+  .rec .wt span{font-size:12px;color:var(--ink-soft)}
+  .rec .wt .delta{display:block;font-size:11px;margin-top:2px}
+  .rec .wt .delta.down{color:var(--matcha)}
+  .rec .wt .delta.up{color:var(--amber)}
+  .rec .meals{flex:1;font-size:13px;color:var(--ink-soft);min-width:0}
+  .rec .meals .m-line{margin-bottom:2px}
+  .rec .meals .m-line b{color:var(--matcha-deep);font-weight:500;font-size:12px;margin-right:6px}
+  .rec .meals .note{color:var(--ink);font-style:normal;margin-top:4px}
+  .rec .del{
+    flex:0 0 auto;background:none;border:none;color:#C9CFC7;cursor:pointer;
+    font-size:16px;padding:2px 6px;border-radius:6px;transition:color .15s;line-height:1;
+  }
+  .rec .del:hover{color:var(--amber)}
+  .empty-list{padding:34px 20px;text-align:center;color:var(--ink-soft);font-size:14px}
+  .empty-list .big{font-family:"Shippori Mincho",serif;font-size:16px;color:var(--ink);margin-bottom:6px;display:block}
+
+  input[type=file]{display:none}
+  .print-only{display:none}
+  footer{text-align:center;color:rgba(239,241,228,.72);font-size:12px;margin-top:40px;letter-spacing:.04em}
+
+  /* print */
+  @media print{
+    body{background:#fff;color:#000;padding:0}
+    .toolbar,.card:first-child,.submit,.del,footer{display:none!important}
+    .grid{display:block}
+    .card{border:none;box-shadow:none;border-radius:0}
+    .stats{border-color:#999}
+    .stat{border:none}
+    .chart-wrap{height:180px}
+    .print-only{display:block;margin-bottom:16px}
+    .print-only h1{font-family:"Shippori Mincho",serif;font-size:22px}
+    .rec{border-bottom:1px solid #ccc}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <h1>士道君の減量チャレンジの記録</h1>
+      <p>歩こう、歩こう、歩けば<span class="dot">元氣</span>になってカッコよくなる</p>
+    </div>
+    <div class="toolbar">
+      <button id="saveBtn" title="記録をファイルに保存">↓ 保存</button>
+      <button id="loadBtn" title="保存したファイルを読み込む">↑ 読込</button>
+      <button id="printBtn" title="印刷・PDF出力">🖶 印刷</button>
+      <input type="file" id="fileInput" accept="application/json,.json">
+    </div>
+  </header>
+
+  <div class="print-only">
+    <h1>士道君の減量チャレンジの記録</h1>
+  </div>
+
+  <div class="grid">
+
+    <!-- 記録フォーム -->
+    <section class="card">
+      <div class="head">
+        <span class="eyebrow">RECORD</span>
+        <h2>今日の記録</h2>
+      </div>
+      <div class="body">
+        <div class="field">
+          <label for="date">日付</label>
+          <input type="date" id="date">
+        </div>
+        <div class="field">
+          <label for="weight">体重</label>
+          <div class="weight-field">
+            <input type="number" id="weight" step="0.1" min="0" placeholder="0.0" inputmode="decimal">
+            <span class="unit">kg</span>
+          </div>
+        </div>
+        <div class="meals-grid">
+          <div class="field"><label for="breakfast">朝食</label><textarea id="breakfast" rows="1"></textarea></div>
+          <div class="field"><label for="lunch">昼食</label><textarea id="lunch" rows="1"></textarea></div>
+          <div class="field"><label for="dinner">夕食</label><textarea id="dinner" rows="1"></textarea></div>
+          <div class="field"><label for="snack">間食</label><textarea id="snack" rows="1"></textarea></div>
+        </div>
+        <div class="field">
+          <label for="note">一言メモ（体調・運動・気づき）</label>
+          <textarea id="note" rows="1"></textarea>
+        </div>
+        <button class="submit" id="submitBtn">この日を記録する</button>
+      </div>
+    </section>
+
+    <!-- 右カラム -->
+    <div>
+      <div class="stats">
+        <div class="stat"><div class="k">開始</div><div class="v" id="statStart">–</div></div>
+        <div class="stat"><div class="k">現在</div><div class="v" id="statNow">–</div></div>
+        <div class="stat change"><div class="k">増減</div><div class="v" id="statDelta">–</div></div>
+      </div>
+
+      <section class="card" style="margin-bottom:24px">
+        <div class="head">
+          <span class="eyebrow">TREND</span>
+          <h2>体重の推移</h2>
+        </div>
+        <div class="body">
+          <div id="chartArea" class="chart-wrap"><canvas id="chart"></canvas></div>
+          <div id="chartEmpty" class="empty-chart" style="display:none">
+            記録が2日分たまると、ここに折れ線がえがかれます。
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="head">
+          <span class="eyebrow">LOG</span>
+          <h2>これまでの記録</h2>
+        </div>
+        <div class="body">
+          <div id="records" class="records"></div>
+        </div>
+      </section>
+    </div>
+
+  </div>
+
+  <footer>体重は毎朝おなじ条件で。増えても減っても、記録できた日はうまくいった日。</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---- state ----
+  var records = []; // {date, weight, breakfast, lunch, dinner, snack, note}
+  var chart = null;
+
+  // ---- helpers ----
+  function $(id){ return document.getElementById(id); }
+  function todayStr(){
+    var d = new Date();
+    var off = d.getTimezoneOffset();
+    return new Date(d.getTime()-off*60000).toISOString().slice(0,10);
+  }
+  function fmtWeight(w){ return (Math.round(w*10)/10).toFixed(1); }
+  function byDate(a,b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; }
+
+  // ---- rendering ----
+  function render(){
+    records.sort(byDate);
+    renderStats();
+    renderChart();
+    renderList();
+  }
+
+  function renderStats(){
+    var withW = records.filter(function(r){ return typeof r.weight === "number"; });
+    if(withW.length === 0){
+      $("statStart").textContent = "–";
+      $("statNow").textContent = "–";
+      $("statDelta").textContent = "–";
+      $("statDelta").className = "v";
+      return;
+    }
+    var start = withW[0].weight, now = withW[withW.length-1].weight;
+    $("statStart").innerHTML = fmtWeight(start)+'<small>kg</small>';
+    $("statNow").innerHTML = fmtWeight(now)+'<small>kg</small>';
+    var delta = now - start;
+    var el = $("statDelta");
+    var sign = delta > 0 ? "+" : delta < 0 ? "−" : "±";
+    el.innerHTML = sign + fmtWeight(Math.abs(delta)) + '<small>kg</small>';
+    el.className = "v " + (delta < 0 ? "down" : delta > 0 ? "up" : "");
+  }
+
+  function renderChart(){
+    var withW = records.filter(function(r){ return typeof r.weight === "number"; });
+    var area = $("chartArea"), empty = $("chartEmpty");
+    if(withW.length < 2){
+      area.style.display = "none"; empty.style.display = "flex";
+      if(chart){ chart.destroy(); chart = null; }
+      return;
+    }
+    area.style.display = "block"; empty.style.display = "none";
+    var labels = withW.map(function(r){ return r.date.slice(5).replace("-","/"); });
+    var data = withW.map(function(r){ return r.weight; });
+
+    if(chart){ chart.destroy(); }
+    var ctx = $("chart").getContext("2d");
+    var grad = ctx.createLinearGradient(0,0,0,230);
+    grad.addColorStop(0,"rgba(95,129,104,.18)");
+    grad.addColorStop(1,"rgba(95,129,104,0)");
+
+    chart = new Chart(ctx,{
+      type:"line",
+      data:{ labels:labels, datasets:[{
+        data:data, borderColor:"#C88A4B", borderWidth:2.5,
+        backgroundColor:grad, fill:true, tension:.35,
+        pointBackgroundColor:"#fff", pointBorderColor:"#5F8168",
+        pointBorderWidth:2, pointRadius:4, pointHoverRadius:6
+      }]},
+      options:{
+        responsive:true, maintainAspectRatio:false,
+        plugins:{ legend:{display:false},
+          tooltip:{ backgroundColor:"#2A3B32", padding:10, cornerRadius:8,
+            titleFont:{family:"Zen Kaku Gothic New"}, bodyFont:{family:"Zen Kaku Gothic New"},
+            callbacks:{ label:function(c){ return " "+fmtWeight(c.parsed.y)+" kg"; } } }
+        },
+        scales:{
+          y:{ grid:{color:"#EDF0EA"}, ticks:{ color:"#8A9A8F", font:{family:"Zen Kaku Gothic New",size:11},
+              callback:function(v){ return v+"kg"; } }, border:{display:false} },
+          x:{ grid:{display:false}, ticks:{ color:"#8A9A8F", font:{family:"Zen Kaku Gothic New",size:11},
+              maxRotation:0, autoSkip:true, maxTicksLimit:8 }, border:{color:"#E4E8E0"} }
+        }
+      }
+    });
+  }
+
+  function esc(s){ var d=document.createElement("div"); d.textContent=s||""; return d.innerHTML; }
+
+  function renderList(){
+    var box = $("records");
+    if(records.length === 0){
+      box.innerHTML = '<div class="empty-list"><span class="big">まだ記録がありません</span>今日の体重を1つ入れてみましょう。</div>';
+      return;
+    }
+    var desc = records.slice().reverse();
+    var months = ["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"];
+    var html = "";
+    for(var i=0;i<desc.length;i++){
+      var r = desc[i];
+      var dt = r.date.split("-");
+      var dayNum = parseInt(dt[2],10);
+      var monLabel = months[parseInt(dt[1],10)-1] || "";
+
+      // delta vs previous chronological record with weight
+      var deltaHtml = "";
+      if(typeof r.weight === "number"){
+        var idx = records.indexOf(r);
+        var prev = null;
+        for(var j=idx-1;j>=0;j--){ if(typeof records[j].weight==="number"){ prev=records[j]; break; } }
+        if(prev){
+          var d = r.weight - prev.weight;
+          if(Math.abs(d) >= 0.05){
+            var cls = d<0 ? "down" : "up";
+            var sg = d<0 ? "−" : "+";
+            deltaHtml = '<span class="delta '+cls+'">'+sg+fmtWeight(Math.abs(d))+'</span>';
+          } else {
+            deltaHtml = '<span class="delta">±0.0</span>';
+          }
+        }
+      }
+
+      var meals = "";
+      var m = [["朝",r.breakfast],["昼",r.lunch],["夕",r.dinner],["間",r.snack]];
+      for(var k=0;k<m.length;k++){
+        if(m[k][1] && m[k][1].trim()){
+          meals += '<div class="m-line"><b>'+m[k][0]+'</b>'+esc(m[k][1])+'</div>';
+        }
+      }
+      if(r.note && r.note.trim()){ meals += '<div class="note">📝 '+esc(r.note)+'</div>'; }
+      if(!meals){ meals = '<span style="color:#B7BEB6">記録なし</span>'; }
+
+      var wtHtml = (typeof r.weight==="number")
+        ? '<b>'+fmtWeight(r.weight)+'</b><span> kg</span>'+deltaHtml
+        : '<span style="color:#B7BEB6">– kg</span>';
+
+      html += ''+
+        '<div class="rec">'+
+          '<div class="date"><div class="d">'+dayNum+'</div><div class="m">'+monLabel+'</div></div>'+
+          '<div class="wt">'+wtHtml+'</div>'+
+          '<div class="meals">'+meals+'</div>'+
+          '<button class="del" data-date="'+r.date+'" title="この日を削除" aria-label="削除">✕</button>'+
+        '</div>';
+    }
+    box.innerHTML = html;
+
+    var dels = box.querySelectorAll(".del");
+    for(var x=0;x<dels.length;x++){
+      dels[x].addEventListener("click", function(){
+        var date = this.getAttribute("data-date");
+        if(confirm(date+" の記録を削除しますか？")){
+          records = records.filter(function(r){ return r.date !== date; });
+          render();
+        }
+      });
+    }
+  }
+
+  // ---- form ----
+  function loadFormFor(date){
+    var ex = records.filter(function(r){ return r.date === date; })[0];
+    $("weight").value = ex && typeof ex.weight==="number" ? ex.weight : "";
+    $("breakfast").value = ex ? (ex.breakfast||"") : "";
+    $("lunch").value = ex ? (ex.lunch||"") : "";
+    $("dinner").value = ex ? (ex.dinner||"") : "";
+    $("snack").value = ex ? (ex.snack||"") : "";
+    $("note").value = ex ? (ex.note||"") : "";
+  }
+
+  function submit(){
+    var date = $("date").value;
+    if(!date){ alert("日付を選んでください。"); return; }
+    var wRaw = $("weight").value.trim();
+    var weight = wRaw === "" ? null : parseFloat(wRaw);
+    if(wRaw !== "" && (isNaN(weight) || weight <= 0 || weight > 400)){
+      alert("体重を正しく入力してください。"); return;
+    }
+    var entry = {
+      date: date,
+      weight: weight,
+      breakfast: $("breakfast").value.trim(),
+      lunch: $("lunch").value.trim(),
+      dinner: $("dinner").value.trim(),
+      snack: $("snack").value.trim(),
+      note: $("note").value.trim()
+    };
+    records = records.filter(function(r){ return r.date !== date; });
+    records.push(entry);
+    render();
+
+    var btn = $("submitBtn");
+    var orig = btn.textContent;
+    btn.textContent = "記録しました ✓";
+    btn.style.background = "#4A6853";
+    setTimeout(function(){ btn.textContent = orig; btn.style.background = ""; }, 1200);
+  }
+
+  // ---- save / load ----
+  function save(){
+    if(records.length === 0){ alert("保存する記録がありません。"); return; }
+    var payload = { app:"recording-techo", version:1, savedAt:new Date().toISOString(), records:records };
+    var blob = new Blob([JSON.stringify(payload,null,2)], {type:"application/json"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "SHIDO_CHALLENGE_"+todayStr()+".json";
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a); URL.revokeObjectURL(url);
+  }
+
+  function load(file){
+    var reader = new FileReader();
+    reader.onload = function(e){
+      try{
+        var data = JSON.parse(e.target.result);
+        var incoming = Array.isArray(data) ? data : data.records;
+        if(!Array.isArray(incoming)) throw new Error("形式が違います");
+        var clean = incoming.filter(function(r){ return r && r.date; }).map(function(r){
+          return {
+            date:String(r.date).slice(0,10),
+            weight: (r.weight===null||r.weight===undefined||r.weight==="") ? null : parseFloat(r.weight),
+            breakfast:r.breakfast||"", lunch:r.lunch||"",
+            dinner:r.dinner||"", snack:r.snack||"", note:r.note||""
+          };
+        });
+        var merge = records.length > 0 && confirm("今の記録に読み込んだデータを足し合わせますか？\n（キャンセルすると、読み込んだデータで置き換えます）");
+        if(merge){
+          var map = {};
+          records.concat(clean).forEach(function(r){ map[r.date] = r; });
+          records = Object.keys(map).map(function(k){ return map[k]; });
+        } else {
+          records = clean;
+        }
+        render();
+        loadFormFor($("date").value);
+      }catch(err){
+        alert("読み込めませんでした。このアプリで保存したJSONファイルを選んでください。");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  // ---- init ----
+  $("date").value = todayStr();
+  loadFormFor(todayStr());
+  render();
+
+  $("submitBtn").addEventListener("click", submit);
+  $("date").addEventListener("change", function(){ loadFormFor(this.value); });
+  $("saveBtn").addEventListener("click", save);
+  $("loadBtn").addEventListener("click", function(){ $("fileInput").click(); });
+  $("fileInput").addEventListener("change", function(){ if(this.files[0]){ load(this.files[0]); this.value=""; } });
+  $("printBtn").addEventListener("click", function(){ window.print(); });
+
+  // Enter in weight field submits
+  $("weight").addEventListener("keydown", function(e){ if(e.key==="Enter"){ submit(); } });
+})();
+</script>
+</body>
+</html>
